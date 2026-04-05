@@ -1981,31 +1981,31 @@
         
         /* 條碼區域優化 - 最大化尺寸以便掃描 */
         .ticket-barcode {
-            margin: 8px -5px; /* 負margin以擴展到邊緣 */
-            padding: 5px 0; /* 上下留白，左右無padding */
+            margin: 8px 0;
+            padding: 5px 0;
             background: #fff;
             text-align: center;
             border-top: 1px dashed #333;
             border-bottom: 1px dashed #333;
-            width: calc(100% + 10px); /* 補償負margin */
+            width: 100%;
             box-sizing: border-box;
-            overflow: hidden; /* 防止溢出 */
+            overflow: hidden;
         }
         
-        /* 條碼SVG樣式 - 確保最大寬度 */
+        /* 條碼SVG樣式 - 確保最大寬度和可掃描性 */
         .ticket-barcode svg {
-            width: 100% !important; /* 強制100%寬度 */
-            height: 70px !important; /* 固定高度確保掃描識別率 */
+            width: 100% !important;
+            height: auto !important; /* 改為auto以適應JsBarcode設置 */
+            max-height: 120px; /* 限制最大高度 */
             display: block;
             margin: 0 auto;
-            max-width: none !important; /* 移除最大寬度限制 */
         }
         
         .ticket-barcode-text {
             font-family: 'Courier New', monospace;
             font-size: 14px; /* 增大字體提高可讀性 */
             color: #000;
-            margin-top: 3px;
+            margin-top: 5px;
             letter-spacing: 2px;
             text-align: center;
             font-weight: bold;
@@ -2274,8 +2274,7 @@
             .announcement-header { flex-direction: column; align-items: flex-start; gap: 10px; }
             .redeem-system-container { flex-direction: column; }
             .ticket-content { width: 95%; max-width: 350px; padding: 15px; }
-            .ticket-print-area { max-width: 100%; } /* 移动端使用全宽 */
-            .ticket-barcode svg { height: 60px !important; } /* 移动端稍小但仍清晰 */
+            .ticket-print-area { max-width: 100%; }
             .header h1 { font-size: 1.8rem; }
             .modal-content { padding: 20px; }
             .barcode-input-group { flex-direction: column; }
@@ -4518,17 +4517,19 @@
                 barcodeContainer.appendChild(svg);
                 
                 try {
-                    // 優化條碼參數以適應58mm票據並最大化可掃描性
+                    // 優化條碼參數以提高掃描成功率
                     JsBarcode('#ticketBarcodeSvg', task.barcode, {
                         format: "CODE128",
                         lineColor: "#000",
-                    width: 2.2, // 單條寬度為2.2px，確保在220px寬度內13位數字能完全顯示且清晰可掃
-                    height: 70, // 高度設為70px，提供足夠的垂直空間便於掃描器識別
-                    displayValue: false, // 不在條碼圖形內顯示文字，使用自定義文字確保清晰度
-                    margin: 0 // 無邊距，最大化使用可用空間
+                        width: 3, // 增加線條寬度，從2.2改為3，更易掃描
+                        height: 100, // 增加高度，從70改為100，提供更大掃描區域
+                        displayValue: true, // 顯示數值，便於人工核對
+                        margin: 10, // 添加邊距（靜默區），這是條碼掃描的關鍵
+                        fontSize: 14, // 字體大小
+                        textMargin: 8, // 文字與條碼間距
+                        font: "monospace" // 使用等寬字體
                     });
-                    barcodeText.textContent = task.barcode;
-                    barcodeText.style.display = 'block';
+                    barcodeText.textContent = ''; // 使用內置顯示，不需要額外文字
                 } catch (e) {
                     barcodeContainer.innerHTML = `<p style="font-family: monospace; font-size: 12px; letter-spacing: 1px;">${task.barcode}</p>`;
                     barcodeText.style.display = 'none';
@@ -4995,7 +4996,7 @@
                     tr.innerHTML = `
                         <td>${user.id}</td>
                         <td>${user.name}</td>
-                       td>${userBarcode}</td>
+                        <td>${userBarcode}</td>
                         <td>${user.points}</td>
                         <td>${user.totalPoints || user.points}</td>
                         <td><span class="user-tier ${tier.class}">${tier.name}</span></td>
